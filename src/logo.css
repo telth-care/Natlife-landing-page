@@ -1,0 +1,10 @@
+.natlife-logo{display:block;height:auto;max-width:100%;flex:none;object-fit:contain}
+.home-header-logo{width:185px}
+.home-footer-logo{width:250px;margin:0 0 10px}
+.b2b-header-logo{width:175px}
+.b2b-footer-logo{width:245px}
+.consumer-header-logo{width:190px}
+.consumer-footer-logo{width:270px}
+.b2b-header .b2b-logo,.b2b-footer .b2b-logo{font-size:0;line-height:0}
+.consumer-header .consumer-logo,.consumer-footer .consumer-logo{font-size:0;line-height:0}
+@media(max-width:650px){.home-header-logo,.b2b-header-logo,.consumer-header-logo{width:156px}.home-footer-logo,.b2b-footer-logo,.consumer-footer-logo{width:min(235px,100%)}}
