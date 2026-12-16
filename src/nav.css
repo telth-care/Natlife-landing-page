@@ -593,3 +593,21 @@ footer,
 .consumer-footer {
   background: #287b68 !important;
 }
+
+/* Keep the mobile logo, country selector, and menu control on one row. */
+@media (max-width: 650px) {
+  .site-header,
+  .b2b-header,
+  .consumer-header {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .site-header .natlife-logo,
+  .b2b-header .natlife-logo,
+  .consumer-header .natlife-logo {
+    width: min(136px, 42vw);
+  }
+}
