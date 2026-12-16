@@ -63,7 +63,7 @@
   width: 190px;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1100px) {
   .site-header,
   .b2b-header,
   .consumer-header {
@@ -276,7 +276,7 @@ html, body, #root {
   max-width: 100%;
   min-width: 0;
 }
-@media (min-width: 1201px) {
+@media (min-width: 1101px) {
   .site-header { gap: 18px; justify-content: flex-start; }
   .site-header nav { min-width: 0; margin-left: auto; gap: clamp(9px, 1vw, 18px); }
 }
@@ -373,7 +373,7 @@ html, body, #root {
   letter-spacing: 0.05em;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1100px) {
   .site-header,
   .b2b-header,
   .consumer-header {
@@ -609,5 +609,99 @@ footer,
   .b2b-header .natlife-logo,
   .consumer-header .natlife-logo {
     width: min(136px, 42vw);
+  }
+}
+
+/* Logo: fixed square box that never shrinks, aligned to the left edge of the header. */
+.site-header > .brand-home,
+.b2b-header > .b2b-logo,
+.consumer-header > .consumer-logo {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  position: static;
+  margin: 0;
+  line-height: 0;
+}
+
+.site-header .natlife-logo,
+.b2b-header .natlife-logo,
+.consumer-header .natlife-logo {
+  width: 76px;
+  height: 76px;
+  max-width: none;
+  object-fit: contain;
+  object-position: left center;
+}
+
+@media (max-width: 1100px) {
+  .site-header .natlife-logo,
+  .b2b-header .natlife-logo,
+  .consumer-header .natlife-logo {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (max-width: 650px) {
+  .site-header .natlife-logo,
+  .b2b-header .natlife-logo,
+  .consumer-header .natlife-logo {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+/* Laptop widths: keep every navigation item visible by tightening spacing and type. */
+@media (min-width: 1101px) and (max-width: 1480px) {
+  .site-header,
+  .b2b-header,
+  .consumer-header {
+    padding-left: clamp(16px, 2.2vw, 40px);
+    padding-right: clamp(16px, 2.2vw, 40px);
+    gap: clamp(10px, 1vw, 18px);
+  }
+
+  .site-header nav,
+  .b2b-header nav,
+  .consumer-header nav {
+    min-width: 0;
+    margin-left: auto;
+    gap: clamp(8px, 0.95vw, 16px);
+  }
+
+  .site-header nav > a,
+  .b2b-header nav > a,
+  .consumer-header nav > a {
+    font-size: clamp(12.5px, 1.02vw, 15px) !important;
+  }
+
+  .site-header nav > .nav-pill,
+  .site-header nav > .pale-pill,
+  .b2b-header nav > .b2b-nav-btn,
+  .consumer-header nav > .consumer-nav-pill {
+    min-height: 42px;
+    padding: 0 clamp(12px, 1.2vw, 22px);
+  }
+
+  .site-header .country-picker .locale {
+    width: auto;
+    min-height: 42px;
+    padding: 0 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .site-header .country-picker .country-flag {
+    width: 24px;
+    height: 16px;
+    flex-basis: 24px;
+  }
+
+  .site-header .natlife-logo,
+  .b2b-header .natlife-logo,
+  .consumer-header .natlife-logo {
+    width: 64px;
+    height: 64px;
   }
 }

@@ -821,3 +821,6 @@
     margin: 24px 16px 16px;
   }
 }
+
+/* Stack the consumer passport on tablets and phones (line 347 forced two columns at every width). */
+@media(max-width:900px){.consumer-passport{grid-template-columns:1fr;gap:32px}.consumer-passport .passport-chips{grid-template-columns:1fr 1fr}}
