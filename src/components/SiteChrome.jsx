@@ -1,6 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const logo = '/images/Natlife Logo with Leaf and Sun Motif 2.png';
+const countries = [
+  { code: 'IN', name: 'India' },
+  { code: 'US', name: 'United States' },
+  { code: 'CA', name: 'Canada' },
+  { code: 'GB', name: 'United Kingdom' },
+  { code: 'AU', name: 'Australia' },
+  { code: 'AE', name: 'United Arab Emirates' },
+];
+
+function CountryFlag({ code }) {
+  if (code === 'IN') return <svg className="country-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="6.67" fill="#ff9933"/><rect y="6.67" width="30" height="6.66" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#138808"/><circle cx="15" cy="10" r="2.7" fill="none" stroke="#000080" strokeWidth=".8"/><circle cx="15" cy="10" r=".65" fill="#000080"/></svg>;
+  if (code === 'US') return <svg className="country-flag" viewBox="0 0 30 20" aria-hidden="true">{Array.from({ length: 13 }, (_, index) => <rect key={index} y={index * 20 / 13} width="30" height={20 / 13} fill={index % 2 ? '#fff' : '#b22234'}/>)}<rect width="13" height="10.8" fill="#3c3b6e"/>{Array.from({ length: 9 }, (_, index) => <circle key={index} cx={1.5 + (index % 3) * 4.6} cy={1.5 + Math.floor(index / 3) * 3.5} r=".55" fill="#fff"/>)}</svg>;
+  if (code === 'CA') return <svg className="country-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect width="7" height="20" fill="#d80621"/><rect x="23" width="7" height="20" fill="#d80621"/><path d="M15 3 13.5 6.3 11 5.4 12.1 8.2 9.7 9.5 12.6 10.2 11.8 13 14 12.1 15 16 16 12.1 18.2 13 17.4 10.2 20.3 9.5 17.9 8.2 19 5.4 16.5 6.3Z" fill="#d80621"/></svg>;
+  if (code === 'GB') return <svg className="country-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="m0 0 30 20M30 0 0 20" stroke="#fff" strokeWidth="5"/><path d="m0 0 30 20M30 0 0 20" stroke="#c8102e" strokeWidth="2"/><path d="M15 0v20M0 10h30" stroke="#fff" strokeWidth="7"/><path d="M15 0v20M0 10h30" stroke="#c8102e" strokeWidth="3"/></svg>;
+  if (code === 'AU') return <svg className="country-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><g transform="scale(.48)"><rect width="30" height="20" fill="#012169"/><path d="m0 0 30 20M30 0 0 20" stroke="#fff" strokeWidth="5"/><path d="m0 0 30 20M30 0 0 20" stroke="#c8102e" strokeWidth="2"/><path d="M15 0v20M0 10h30" stroke="#fff" strokeWidth="7"/><path d="M15 0v20M0 10h30" stroke="#c8102e" strokeWidth="3"/></g><circle cx="22.5" cy="5" r="1" fill="#fff"/><circle cx="25" cy="10" r=".8" fill="#fff"/><circle cx="20.5" cy="13" r=".8" fill="#fff"/><circle cx="26" cy="16" r=".8" fill="#fff"/><circle cx="16.5" cy="8" r="1.1" fill="#fff"/></svg>;
+  return <svg className="country-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="7" height="20" fill="#f00000"/><rect x="7" width="23" height="6.67" fill="#00732f"/><rect x="7" y="6.67" width="23" height="6.66" fill="#fff"/><rect x="7" y="13.33" width="23" height="6.67" fill="#000"/></svg>;
+}
 
 const headerOptions = {
   home: {
@@ -49,21 +66,69 @@ const legalLinks = ['Privacy Policy', 'Terms of Use', 'Cookie Preferences', 'Acc
 
 export function SiteHeader({ variant = 'home' }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [countryOpen, setCountryOpen] = useState(false);
+  const [countryCode, setCountryCode] = useState(() => {
+    try {
+      const savedCountry = window.localStorage.getItem('natlife-country');
+      return countries.some((country) => country.code === savedCountry) ? savedCountry : 'IN';
+    } catch {
+      return 'IN';
+    }
+  });
+  const countryPickerRef = useRef(null);
   const options = headerOptions[variant] || headerOptions.home;
   const logoClass = variant === 'home' ? 'brand-home' : `${variant}-logo`;
   const navId = `${variant}-site-navigation`;
+  const activeCountry = countries.find((country) => country.code === countryCode) || countries[0];
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('natlife-country', countryCode);
+    } catch {
+      // The current selection still works when browser storage is unavailable.
+    }
+  }, [countryCode]);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      if (!countryPickerRef.current?.contains(event.target)) setCountryOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setCountryOpen(false);
+    };
+    document.addEventListener('click', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('click', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, []);
+
   return <>
     <div className={options.barClass}><div className="b2b-marquee"><span>{options.message}</span></div></div>
     <header className={`${options.headerClass}${menuOpen ? ' is-menu-open' : ''}`}>
       <a className={logoClass} href="/" aria-label="Natlife home"><img className={`natlife-logo ${options.logoClass}`} src={logo} alt="Natlife"/></a>
-      <button className="site-menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls={navId} onClick={() => setMenuOpen((open) => !open)}>
-        <span aria-hidden="true"/><span aria-hidden="true"/><span aria-hidden="true"/>
-      </button>
       <nav id={navId}>
         {options.links.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
         {options.actions.map(([label, href, className]) => <a key={label} className={className} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
-        {options.locale && <a className="locale" href="#home" aria-label="Country: India"><svg className="locale-flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="6.67" fill="#ff9933"/><rect y="6.67" width="30" height="6.66" fill="#fff"/><rect y="13.33" width="30" height="6.67" fill="#138808"/><circle cx="15" cy="10" r="2.7" fill="none" stroke="#000080" strokeWidth=".8"/><circle cx="15" cy="10" r=".65" fill="#000080"/></svg><span>IN</span><i className="locale-chevron" aria-hidden="true"/></a>}
       </nav>
+      {options.locale && <div className="country-picker" ref={countryPickerRef}>
+        <button className="locale" type="button" aria-label={`Country: ${activeCountry.name}`} aria-haspopup="listbox" aria-expanded={countryOpen} onClick={() => setCountryOpen((open) => !open)}>
+          <CountryFlag code={activeCountry.code}/>
+          <span>{activeCountry.code}</span>
+          <i className={`locale-chevron${countryOpen ? ' is-open' : ''}`} aria-hidden="true"/>
+        </button>
+        {countryOpen && <div className="country-menu" role="listbox" aria-label="Select your country">
+          {countries.map((country) => <button className="country-option" type="button" role="option" aria-selected={country.code === countryCode} key={country.code} onClick={() => { setCountryCode(country.code); setCountryOpen(false); }}>
+            <CountryFlag code={country.code}/>
+            <span>{country.name}</span>
+            <small>{country.code}</small>
+          </button>)}
+        </div>}
+      </div>}
+      <button className="site-menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls={navId} onClick={() => setMenuOpen((open) => !open)}>
+        <span aria-hidden="true"/><span aria-hidden="true"/><span aria-hidden="true"/>
+      </button>
     </header>
   </>;
 }
