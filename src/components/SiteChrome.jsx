@@ -119,7 +119,7 @@ export function SiteHeader({ variant = 'home' }) {
           <i className={`locale-chevron${countryOpen ? ' is-open' : ''}`} aria-hidden="true"/>
         </button>
         {countryOpen && <div className="country-menu" role="listbox" aria-label="Select your country">
-          {countries.map((country) => <button className="country-option" type="button" role="option" aria-selected={country.code === countryCode} key={country.code} onClick={() => { setCountryCode(country.code); setCountryOpen(false); }}>
+           {countries.map((country) => <button className="country-option" type="button" role="option" aria-selected={country.code === countryCode} key={country.code} onClick={() => { setCountryCode(country.code); setCountryOpen(false); window.dispatchEvent(new CustomEvent('natlife-country-change', { detail: country.code })); }}>
             <CountryFlag code={country.code}/>
             <span>{country.name}</span>
             <small>{country.code}</small>
@@ -135,16 +135,21 @@ export function SiteHeader({ variant = 'home' }) {
 
 export function SiteFooter({ variant = 'home' }) {
   const options = footerOptions[variant] || footerOptions.home;
+  const [activeLegal, setActiveLegal] = useState('');
+  const legalMessage = activeLegal === 'Cookie Preferences'
+    ? 'This preview does not use optional analytics or advertising cookies. It stores your country choice in this browser so the site can remember the market you selected.'
+    : 'This information page has not been published in the preview. No policy or corporate statement is being represented here. For questions, contact contact@natlife.org.';
   return <footer id="contact" className="site-footer shared-footer">
     <div className="footer-brand">
       <a className="shared-footer-logo" href="/" aria-label="Natlife home"><img className="natlife-logo home-footer-logo" src={logo} alt="Natlife"/></a>
       <p>Organic integrity · Traceability · Responsible trade</p>
-      <div className="footer-socials"><a href="#contact" aria-label="X">𝕏</a><a href="#contact" aria-label="LinkedIn">in</a><a href="#contact" aria-label="Instagram">◎</a><a href="#contact" aria-label="YouTube">▶</a><a href="#contact" aria-label="Facebook">f</a></div>
+      <p className="footer-social-note">Official social profiles will be listed here once verified.</p>
       <div className="footer-contact"><a href="mailto:contact@natlife.org">contact@natlife.org</a><small>© 2026 Natlife · Natlife.org · All rights reserved</small></div>
     </div>
     <div className="footer-links"><b>{options.natlifeTitle}</b>{options.natlifeLinks.map(([label, href]) => <a href={href} key={label}>{label}</a>)}</div>
     <div className="footer-links"><b>For Business</b><a href="/b2b">Explore B2B</a></div>
     <div className="footer-links"><b>For Consumers</b><a href="/consumer">Explore Consumer</a></div>
-    <nav className="footer-legal">{legalLinks.map(label => <a key={label} href="#contact">{label}</a>)}</nav>
+      <nav className="footer-legal" aria-label="Legal and information links">{legalLinks.map(label => <a key={label} href="#footer-information" onClick={() => setActiveLegal(label)}>{label}</a>)}</nav>
+      {activeLegal && <section id="footer-information" className="footer-information" aria-live="polite"><div><h3>{activeLegal}</h3><p>{legalMessage}</p><a href="mailto:contact@natlife.org">Contact Natlife</a></div><button type="button" onClick={() => setActiveLegal('')} aria-label="Close information panel">Close</button></section>}
   </footer>;
 }

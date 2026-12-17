@@ -83,6 +83,17 @@
   }
 }
 
+/* Leave room for the logo and keep in-page targets visible below the sticky header. */
+@media (max-width: 1400px) {
+  .site-header > .brand-home,
+  .b2b-header > .b2b-logo,
+  .consumer-header > .consumer-logo { flex: 0 0 auto; min-width: 0; }
+  section[id], [id="apply"], [id="catalogue"], [id="quality"], [id="programs"], [id="shop"], [id="collections"], [id="origins"], [id="passport"], [id="sell"], [id="standards"], [id="trade"], [id="brands"], [id="mission"], [id="women"], [id="trace"] { scroll-margin-top: 132px; }
+}
+@media (max-width: 650px) {
+  section[id], [id="apply"], [id="catalogue"], [id="quality"], [id="programs"], [id="shop"], [id="collections"], [id="origins"], [id="passport"], [id="sell"], [id="standards"], [id="trade"], [id="brands"], [id="mission"], [id="women"], [id="trace"] { scroll-margin-top: 100px; }
+}
+
 @media (max-width: 650px) {
   .site-header,
   .b2b-header,
