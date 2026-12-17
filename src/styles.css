@@ -82,7 +82,7 @@
 .trace { width: min(83%, 1600px); margin: 95px auto 0; padding: 55px 70px !important; border-radius: 26px; }
 .food-showcase { display: grid; grid-template-columns: .78fr 1fr; align-items: center; gap: 8vw; width: min(83%, 1600px); margin: 0 auto; padding: 110px 0 !important; }
 .food-image { height: 560px; background: transparent; }
-.food-image img { object-fit: contain; }
+.food-showcase .food-image:has(> img) > img { object-fit: contain; }
 .food-showcase h2 { max-width: 650px; margin: 20px 0; font-size: clamp(48px, 4vw, 66px); }
 .food-showcase p { font-size: 17px; line-height: 1.65; }
 .food-showcase>div>small { display: block; margin-top: 30px; color: #768079; font-size: 12px; }
@@ -258,6 +258,7 @@
 .site-footer .footer-brand p { max-width: none; margin: 0 0 24px; font-size: 17px; line-height: 1.45; }
 .footer-socials { display: flex; gap: 12px; }
 .footer-socials a { display: grid; width: 41px; height: 41px; place-items: center; border: 1px solid #ffffff20; border-radius: 12px; background: #ffffff0d; color: #f7f5eb; font-size: 16px; font-weight: 600; text-decoration: none; }
+.footer-socials a svg { display: block; width: 20px; height: 20px; }
 .site-footer .footer-contact { display: grid; gap: 12px; margin-top: auto; color: #f7f5eb; font-size: 14px; }
 .site-footer .footer-contact a { color: inherit; text-decoration: none; }
 .site-footer .footer-contact small { font-size: 14px; line-height: 1.4; }
@@ -799,16 +800,6 @@
   color: #f7f5eb !important;
 }
 
-/* Render the TracZ collection card label in lowercase. */
-.brand-tile:nth-child(2) h3 {
-  text-transform: lowercase;
-}
-
-/* Use lowercase display styling across all six collection card titles. */
-.brand-tile h3 {
-  text-transform: lowercase;
-}
-
 /* Keep the home hero copy clear of the mission card across tablet and compact desktop widths. */
 @media (min-width: 651px) and (max-width: 1280px) {
   .hero-panel {
@@ -863,5 +854,12 @@
   }
 }
 
-/* Stack the consumer passport on tablets and phones (line 347 forced two columns at every width). */
-@media(max-width:900px){.consumer-passport{grid-template-columns:1fr;gap:32px}.consumer-passport .passport-chips{grid-template-columns:1fr 1fr}}
+/* Keep consumer catalogue product titles in uppercase to match the design. */
+.consumer-product h3 {
+  text-transform: uppercase;
+}
+
+/* Preserve the brand names' Figma casing, including internal capitals. */
+.brand-tile h3 {
+  text-transform: none !important;
+}

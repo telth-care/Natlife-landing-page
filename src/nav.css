@@ -57,13 +57,98 @@
   line-height: 1 !important;
 }
 
+.home-nav-actions > a,
+.home-nav-actions > .products-picker > button {
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 40px;
+  background: #287b68;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 15px/1.2 'DM Sans', Arial, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-nav-actions > a:hover,
+.home-nav-actions > .products-picker > button:hover { background: #216d5b; }
+
+.b2b-header nav > .nav-marketplace-link,
+.consumer-header nav > .nav-marketplace-link {
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 40px;
+  background: #287b68;
+  color: #fff;
+  font: 600 15px/1.2 'DM Sans', Arial, sans-serif !important;
+  text-decoration: none;
+}
+.b2b-header nav > .nav-marketplace-link:hover,
+.consumer-header nav > .nav-marketplace-link:hover { background: #216d5b; }
+
+.home-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1vw, 18px);
+  flex: 0 0 auto;
+}
+
+.products-picker { position: relative; }
+.products-trigger { border: 0; cursor: pointer; font: inherit; gap: 12px; }
+.home-nav-actions .products-trigger,
+.home-nav-actions .marketplace-pill { font: 600 16px/1.2 'DM Sans', Arial, sans-serif !important; }
+.products-chevron {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin: -4px 0 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(2px) rotate(45deg);
+  transition: transform .18s ease, margin .18s ease;
+}
+.products-trigger[aria-expanded="true"] .products-chevron {
+  margin-top: 4px;
+  transform: translateY(-2px) rotate(225deg);
+}
+.products-menu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 190px;
+  padding: 7px;
+  border: 1px solid #e1e0d8;
+  border-radius: 14px;
+  background: #fffefa;
+  box-shadow: 0 16px 40px #102f2726;
+}
+.products-menu a {
+  display: block;
+  padding: 11px 13px;
+  border-radius: 9px;
+  color: #26312c;
+  font-size: 16px !important;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.products-menu a:hover,
+.products-menu a:focus-visible { background: #e9ecdf; }
+.marketplace-pill span { margin-left: 0; }
+
 .site-header .natlife-logo,
 .b2b-header .natlife-logo,
 .consumer-header .natlife-logo {
   width: 190px;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .site-header,
   .b2b-header,
   .consumer-header {
@@ -116,6 +201,24 @@
     min-height: 36px;
     font-size: 12px !important;
   }
+
+  .home-nav-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .home-nav-actions > *,
+  .products-picker { width: 100%; }
+  .home-nav-actions .products-trigger,
+  .home-nav-actions .marketplace-pill {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .products-menu { position: static; margin-top: 5px; box-shadow: none; }
 
   .site-header nav > .nav-pill,
   .site-header nav > .pale-pill,
@@ -287,7 +390,7 @@ html, body, #root {
   max-width: 100%;
   min-width: 0;
 }
-@media (min-width: 1101px) {
+@media (min-width: 1201px) {
   .site-header { gap: 18px; justify-content: flex-start; }
   .site-header nav { min-width: 0; margin-left: auto; gap: clamp(9px, 1vw, 18px); }
 }
@@ -301,6 +404,50 @@ html, body, #root {
   position: relative;
   z-index: 35;
   flex: 0 0 auto;
+}
+
+.b2b-header .country-picker .locale,
+.consumer-header .country-picker .locale {
+  width: 132px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  border: 1px solid #aab2a8;
+  border-radius: 40px;
+  background: transparent;
+  color: #27312c;
+  font: 600 15px/1 'DM Sans', Arial, sans-serif;
+  cursor: pointer;
+}
+
+.b2b-header .locale-chevron,
+.consumer-header .locale-chevron { flex: 0 0 8px; margin-left: auto; }
+
+@media (min-width: 1201px) {
+  .b2b-header { justify-content: flex-start; gap: clamp(12px, 1vw, 20px); }
+  .b2b-header nav { margin-left: auto; gap: clamp(10px, 1vw, 18px); }
+  .b2b-header > .country-picker { margin-left: 0; }
+  .consumer-header { justify-content: flex-start; gap: clamp(12px, 1vw, 20px); }
+  .consumer-header nav { margin-left: auto; gap: clamp(10px, 1vw, 18px); }
+  .consumer-header > .country-picker { margin-left: 0; }
+}
+
+@media (max-width: 1200px) {
+  .b2b-header > .country-picker,
+  .consumer-header > .country-picker { order: 2; margin-left: auto; }
+  .b2b-header .country-picker .locale,
+  .consumer-header .country-picker .locale { width: 118px; min-height: 46px; padding: 0 11px; gap: 8px; }
+}
+
+@media (max-width: 650px) {
+  .b2b-header .country-picker .locale,
+  .consumer-header .country-picker .locale { width: 88px; min-height: 44px; padding: 0 9px; gap: 6px; }
+  .b2b-header .country-flag,
+  .consumer-header .country-flag { width: 22px; height: 15px; flex-basis: 22px; }
 }
 
 .site-header .country-picker .locale {
@@ -384,7 +531,7 @@ html, body, #root {
   letter-spacing: 0.05em;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1400px) {
   .site-header,
   .b2b-header,
   .consumer-header {
@@ -514,6 +661,24 @@ html, body, #root {
   .site-header nav > .locale {
     width: min(100%, 180px);
   }
+
+  .home-nav-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .home-nav-actions > *,
+  .products-picker { width: 100%; }
+  .home-nav-actions .products-trigger,
+  .home-nav-actions .marketplace-pill {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .products-menu { position: static; margin-top: 5px; box-shadow: none; }
 }
 
 @media (max-width: 650px) {
@@ -554,8 +719,8 @@ html, body, #root {
 .proposal-bar,
 .b2b-topline,
 .consumer-topline {
-  background: #e8e9dc !important;
-  color: #27312c !important;
+  background: #173e32 !important;
+  color: #f7f5eb !important;
 }
 
 .site-header nav > .nav-pill,
@@ -620,99 +785,5 @@ footer,
   .b2b-header .natlife-logo,
   .consumer-header .natlife-logo {
     width: min(136px, 42vw);
-  }
-}
-
-/* Logo: fixed square box that never shrinks, aligned to the left edge of the header. */
-.site-header > .brand-home,
-.b2b-header > .b2b-logo,
-.consumer-header > .consumer-logo {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-  position: static;
-  margin: 0;
-  line-height: 0;
-}
-
-.site-header .natlife-logo,
-.b2b-header .natlife-logo,
-.consumer-header .natlife-logo {
-  width: 76px;
-  height: 76px;
-  max-width: none;
-  object-fit: contain;
-  object-position: left center;
-}
-
-@media (max-width: 1100px) {
-  .site-header .natlife-logo,
-  .b2b-header .natlife-logo,
-  .consumer-header .natlife-logo {
-    width: 64px;
-    height: 64px;
-  }
-}
-
-@media (max-width: 650px) {
-  .site-header .natlife-logo,
-  .b2b-header .natlife-logo,
-  .consumer-header .natlife-logo {
-    width: 54px;
-    height: 54px;
-  }
-}
-
-/* Laptop widths: keep every navigation item visible by tightening spacing and type. */
-@media (min-width: 1101px) and (max-width: 1480px) {
-  .site-header,
-  .b2b-header,
-  .consumer-header {
-    padding-left: clamp(16px, 2.2vw, 40px);
-    padding-right: clamp(16px, 2.2vw, 40px);
-    gap: clamp(10px, 1vw, 18px);
-  }
-
-  .site-header nav,
-  .b2b-header nav,
-  .consumer-header nav {
-    min-width: 0;
-    margin-left: auto;
-    gap: clamp(8px, 0.95vw, 16px);
-  }
-
-  .site-header nav > a,
-  .b2b-header nav > a,
-  .consumer-header nav > a {
-    font-size: clamp(12.5px, 1.02vw, 15px) !important;
-  }
-
-  .site-header nav > .nav-pill,
-  .site-header nav > .pale-pill,
-  .b2b-header nav > .b2b-nav-btn,
-  .consumer-header nav > .consumer-nav-pill {
-    min-height: 42px;
-    padding: 0 clamp(12px, 1.2vw, 22px);
-  }
-
-  .site-header .country-picker .locale {
-    width: auto;
-    min-height: 42px;
-    padding: 0 12px;
-    gap: 8px;
-    font-size: 14px;
-  }
-
-  .site-header .country-picker .country-flag {
-    width: 24px;
-    height: 16px;
-    flex-basis: 24px;
-  }
-
-  .site-header .natlife-logo,
-  .b2b-header .natlife-logo,
-  .consumer-header .natlife-logo {
-    width: 64px;
-    height: 64px;
   }
 }
