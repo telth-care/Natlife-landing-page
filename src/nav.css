@@ -787,3 +787,39 @@ footer,
     width: min(136px, 42vw);
   }
 }
+
+/* B2B/B2C route switcher follows the shared product dropdown pattern. */
+.site-switcher-trigger {
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 40px;
+  background: #287b68;
+  color: #fff;
+  font: 600 15px/1.2 'DM Sans', Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.site-switcher-trigger:hover { background: #216d5b; }
+.site-switcher-trigger .products-chevron { margin-top: -4px; }
+.site-switcher-trigger[aria-expanded="true"] .products-chevron { margin-top: 4px; }
+.products-menu a[aria-current="page"] { background: #e9ecdf; color: #173e32; }
+@media (max-width: 1400px) {
+  .site-switcher { width: 100%; }
+  .site-switcher-trigger { width: 100%; min-height: 46px; padding: 10px 16px; justify-content: space-between; text-align: left; }
+}
+
+/* Keep each footer logo at the same compact size as its header logo. */
+.site-footer .home-footer-logo,
+.site-footer .b2b-footer-logo,
+.site-footer .consumer-footer-logo {
+  width: 76px;
+  height: 76px;
+  margin: 0 0 10px;
+  object-fit: contain;
+}

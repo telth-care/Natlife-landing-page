@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const logo = '/images/Natlife Logo with Leaf and Sun Motif 2.png';
+const logos = { home: '/images/NAtlife.png', b2b: '/images/B2b.png', consumer: '/images/b2c.png' };
 const countries = [
   { code: 'IN', name: 'India' },
   { code: 'US', name: 'United States' },
@@ -30,7 +30,7 @@ const headerOptions = {
     message: 'NORTH AMERICA · BUSINESS & TRADE · UNITED STATES / CANADA',
     logoClass: 'b2b-header-logo',
     links: [['Trade programs', '#programs'], ['Catalogue', '#catalogue'], ['Quality', '#quality'], ['Apply', '#apply']],
-    actions: [['Explore Natlife', '/', 'b2b-nav-btn'], ['Explore Consumer', '/consumer', 'b2b-nav-btn']],
+    actions: [['Natlife Home', '/', 'b2b-nav-btn'], ['Consumer Shop', '/consumer', 'b2b-nav-btn']],
     locale: true,
   },
   consumer: {
@@ -39,7 +39,7 @@ const headerOptions = {
     message: 'GLOBAL ORIGINS · EXCEPTIONAL FOOD · NORTH AMERICA | PRE-LAUNCH PREVIEW',
     logoClass: 'consumer-header-logo',
     links: [['Shop', '#shop'], ['Our brands', '#collections'], ['Global origins', '#origins'], ['Traceability', '#passport'], ['Sell with us', '#sell']],
-    actions: [['Explore Natlife', '/', 'consumer-nav-pill'], ['Explore B2B', '/b2b', 'consumer-nav-pill']],
+    actions: [['Natlife Home', '/', 'consumer-nav-pill'], ['Business & Trade', '/b2b', 'consumer-nav-pill']],
     locale: true,
   },
 };
@@ -77,6 +77,8 @@ export function SiteHeader({ variant = 'home' }) {
   const productsPickerRef = useRef(null);
   const options = headerOptions[variant] || headerOptions.home;
   const logoClass = variant === 'home' ? 'brand-home' : `${variant}-logo`;
+  const headerLogoClass = `${variant === 'home' ? 'home' : variant}-header-logo`;
+  const screenLogo = logos[variant] || logos.home;
   const navId = `${variant}-site-navigation`;
   const activeCountry = countries.find((country) => country.code === countryCode) || countries[0];
 
@@ -110,7 +112,7 @@ export function SiteHeader({ variant = 'home' }) {
   return <>
     <div className={options.barClass}><div className="b2b-marquee"><span>{variant === 'home' && activeCountry.code === 'US' ? 'NATLIFE · U.S.A. VISION · GLOBAL VISION · NOT-FOR-PROFIT INITIATIVE (PROPOSED)' : options.message}</span></div></div>
     <header className={`${options.headerClass}${menuOpen ? ' is-menu-open' : ''}`}>
-      <a className={logoClass} href="/" aria-label="Natlife home"><img className={`natlife-logo ${options.logoClass}`} src={logo} alt="Natlife"/></a>
+      <a className={logoClass} href="/" aria-label="Natlife home"><img className={`natlife-logo ${headerLogoClass}`} src={screenLogo} alt={variant === "b2b" ? "Natlife for Business" : variant === "consumer" ? "Natlife for Consumers" : "Natlife"}/></a>
       <nav id={navId}>
         {options.links.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
         {variant === 'home' ? <div className="home-nav-actions">
@@ -124,7 +126,18 @@ export function SiteHeader({ variant = 'home' }) {
             </div>}
           </div>
           <a className="nav-pill marketplace-pill" href="https://shop.telthmart.com" target="_blank" rel="noreferrer">Explore Marketplace <span aria-hidden="true">↗</span></a>
-        </div> : <>{options.actions.map(([label, href, className]) => <a key={label} className={className} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}<a className="nav-marketplace-link" href="https://shop.telthmart.com" target="_blank" rel="noreferrer">Explore Marketplace <span aria-hidden="true">↗</span></a></>}
+        </div> : <>
+          <div className="products-picker site-switcher" ref={productsPickerRef}>
+            <button className={`site-switcher-trigger ${variant}-nav-switcher`} type="button" aria-haspopup="menu" aria-expanded={productsOpen} onClick={() => setProductsOpen((open) => !open)}>
+              {variant === 'b2b' ? 'B2B · Business & Trade' : 'B2C · Consumer Shop'} <span className={`products-chevron${productsOpen ? ' is-open' : ''}`} aria-hidden="true"/>
+            </button>
+            {productsOpen && <div className="products-menu" role="menu" aria-label="Switch between B2B and B2C">
+              <a role="menuitem" href="/b2b" aria-current={variant === 'b2b' ? 'page' : undefined} onClick={() => { setProductsOpen(false); setMenuOpen(false); }}>B2B · Business &amp; Trade</a>
+              <a role="menuitem" href="/consumer" aria-current={variant === 'consumer' ? 'page' : undefined} onClick={() => { setProductsOpen(false); setMenuOpen(false); }}>B2C · Consumer Shop</a>
+            </div>}
+          </div>
+          <a className="nav-marketplace-link" href="https://shop.telthmart.com" target="_blank" rel="noreferrer">Explore Marketplace <span aria-hidden="true">↗</span></a>
+        </>}
       </nav>
       {options.locale && <div className="country-picker" ref={countryPickerRef}>
         <button className="locale" type="button" aria-label={`Country: ${activeCountry.name}`} aria-haspopup="listbox" aria-expanded={countryOpen} onClick={() => setCountryOpen((open) => !open)}>
@@ -155,7 +168,7 @@ export function SiteFooter({ variant = 'home' }) {
     : 'This information page has not been published in the preview. No policy or corporate statement is being represented here. For questions, contact contact@natlife.org.';
   return <footer id="contact" className="site-footer shared-footer">
     <div className="footer-brand">
-      <a className="shared-footer-logo" href="/" aria-label="Natlife home"><img className="natlife-logo home-footer-logo" src={logo} alt="Natlife"/></a>
+      <a className="shared-footer-logo" href="/" aria-label="Natlife home"><img className={`natlife-logo ${variant}-footer-logo`} src={logos[variant] || logos.home} alt={variant === "b2b" ? "Natlife for Business" : variant === "consumer" ? "Natlife for Consumers" : "Natlife"}/></a>
       <p>Organic integrity · Traceability · Responsible trade</p>
       <nav className="footer-socials" aria-label="Natlife social media">
         <a href="https://www.instagram.com/natlife.social/?hl=en" target="_blank" rel="noreferrer" aria-label="Natlife on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="5.2" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.65" cy="6.55" r="1.15" fill="currentColor"/></svg></a>

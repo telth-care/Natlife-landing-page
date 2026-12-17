@@ -863,3 +863,8 @@
 .brand-tile h3 {
   text-transform: none !important;
 }
+
+/* Keep brand-card imagery aligned and use readable light headings. */
+.brand-tile { justify-content: flex-start; color: #fff; }
+.brand-tile h3 { color: #fff; }
+.brand-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
