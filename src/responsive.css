@@ -1,0 +1,85 @@
+/* Targeted responsive fixes. Loaded last (see main.jsx).
+   Each rule only applies in the viewport range where a measured problem existed;
+   colours, fonts and the desktop layout (>= 1280px) are unchanged. */
+
+html,body{overflow-x:clip}
+
+/* ---------- Home · traceability flow (5 columns get too narrow at 1001–1279px) ---------- */
+@media (min-width:1001px) and (max-width:1279px){
+  .flow-stages li{padding-left:16px;padding-right:16px}
+  .flow-stages li strong{font-size:18px}
+}
+
+/* ---------- Home · governance card (heading pushed the column past the card on small phones) ---------- */
+@media (max-width:650px){
+  .governance{grid-template-columns:minmax(0,1fr)}
+  .governance>div{min-width:0}
+}
+@media (max-width:480px){
+  .governance h2{font-size:clamp(32px,10.5vw,44px)}
+}
+
+/* ---------- B2B · hero copy touched the card edges below 651px ---------- */
+@media (max-width:650px){
+  .b2b-hero-copy{padding-left:22px;padding-right:22px}
+}
+@media (max-width:400px){
+  .b2b-hero-copy h1{font-size:clamp(38px,13.4vw,45px)}
+}
+
+/* ---------- B2B · partnership cards: 2 columns on tablets instead of 3 cramped ones ---------- */
+@media (min-width:651px) and (max-width:1000px){
+  .b2b-programs>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ---------- B2B · JOIN NATLIFE TRADE ---------- */
+/* Submit button and status messages span the full form row (button no longer wraps). */
+.b2b-apply form .b2b-submit{grid-column:1/-1;justify-self:start;white-space:nowrap;max-width:100%}
+.b2b-apply form .b2b-submit[disabled]{opacity:.7;cursor:progress}
+.b2b-apply form .form-status{grid-column:1/-1}
+.b2b-apply form label{min-width:0}
+
+/* Tablet & small laptop: stack intro above the form so fields get the full width. */
+@media (min-width:651px) and (max-width:1100px){
+  .b2b-apply{grid-template-columns:minmax(0,1fr);gap:36px}
+  .b2b-apply h2,.b2b-apply>div>p{max-width:640px}
+}
+@media (min-width:1001px) and (max-width:1100px){
+  .b2b-apply{padding:72px 64px!important}
+}
+/* Laptop: keep two columns but give the form more room. */
+@media (min-width:1101px) and (max-width:1279px){
+  .b2b-apply{gap:48px;padding:80px 56px 64px!important}
+  .b2b-apply form{padding:36px}
+}
+/* Phones: 16px inputs prevent iOS zoom-on-focus; full-width submit button. */
+@media (max-width:650px){
+  .b2b-apply form input,.b2b-apply form select,.b2b-apply form textarea{font-size:16px}
+  .b2b-apply form .b2b-submit{justify-self:stretch;width:100%}
+}
+
+/* ---------- B2B · enquiry form states (existing palette only) ---------- */
+.b2b-apply form .form-status-region{grid-column:1/-1}
+.b2b-apply form .form-status{margin:0;padding:4px 0 0}
+.b2b-apply form .form-status.is-error{color:#9c4d34}
+.b2b-apply form .field-error{display:block;margin-top:6px;color:#9c4d34;font-size:12px;font-weight:500;line-height:1.4}
+.b2b-apply form [aria-invalid="true"]{border-color:#9c4d34;box-shadow:0 0 0 1px #9c4d34}
+.trade-hp{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- Consumer · origin passport (a later 2-column rule crushed the image on phones) ---------- */
+@media (max-width:650px){
+  .consumer-passport{grid-template-columns:minmax(0,1fr);padding:29px 21px!important}
+  .passport-chips span{padding:13px 10px}
+}
+
+/* ---------- Consumer · product details (opened details ran past narrow product cards) ---------- */
+@media (max-width:1279px){
+  .consumer-product .product-details dl>div{grid-template-columns:minmax(0,1fr);row-gap:2px}
+  .consumer-product .product-details dd{min-width:0;overflow-wrap:anywhere}
+}
+@media (max-width:1279px){
+  .consumer-product .product-bottom{flex-wrap:wrap;row-gap:8px}
+}
+@media (max-width:400px){
+  .consumer-product h3{hyphens:auto;overflow-wrap:break-word}
+}

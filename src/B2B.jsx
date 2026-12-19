@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { SiteHeader, SiteFooter } from './components/SiteChrome.jsx';
+import { submitEnquiry, buildTradeEnquiryPayload } from './enquiryApi.js';
 
 const brands = ['OrganiX', 'TraZe', 'TraZe-U', 'TraZe-URS', 'Jungle', 'Wild'];
 const products = [
@@ -60,27 +61,103 @@ function ProductCatalogue({ selected, setSelected, onRequest }) {
   </section>;
 }
 function Programs() { return <><section id="programs" className="b2b-programs"><small className="b2b-eyebrow">BUILT FOR YOUR BUSINESS</small><h2>One sourcing vision. Six ways<br/>to partner.</h2><div>{roles.map(([title, copy, cardClass, partnership], index) => <article className={cardClass} key={title}><small>0{index + 1} / Partnership</small><h3>{title}</h3><p>{copy}</p><a href={`/b2b?partnership=${encodeURIComponent(partnership)}#apply`}>Discuss partnership →</a></article>)}</div></section><section className="b2b-sourcing"><div><small className="b2b-eyebrow">FROM SOURCE TO SHELF</small><h2>Global sourcing, local<br/>market focus.</h2><p>Proposed sourcing spans India for heritage grains and spices, the United States for nuts and pantry ingredients, Canada for oats, pulses and maple, and qualified producers worldwide for specialty foods.</p><p>Commercial availability, import eligibility, lead times and minimum orders are confirmed per quotation.</p></div><img src="/images/Image (Agricultural landscape).png" alt="Sunrise over productive farmland"/></section></>; }
-function Workflow({ selected, formRef, requirements, setRequirements }) { return <><section className="b2b-workflow"><small className="b2b-eyebrow">COMMERCIAL WORKFLOW</small><h2>From enquiry to repeat order.</h2><div>{[['01 · Qualify', 'Business profile, market, channel and required volumes.'], ['02 · Specify', 'Samples, technical files, case configuration and landed quotation.'], ['03 · Supply', 'Contract, approved payment terms, shipment and lot-level records.']].map(([title, copy]) => <article key={title}><h3>{title}</h3><p>{copy}</p></article>)}</div><p className="b2b-disclaimer">Proposed trade terms: prepaid initial orders; credit subject to underwriting; freight and minimums quoted by destination; exclusivity subject to performance and written agreement.</p></section><section className="b2b-apply" id="apply"><div><small className="b2b-eyebrow">JOIN NATLIFE TRADE</small><h2>Grow with better<br/>origins.</h2><p>Complete the enquiry and download it. During this preview, attach the downloaded file to an email to <a href="mailto:contact@natlife.org">contact@natlife.org</a>. The website does not send it automatically.</p></div><TradeForm selected={selected} formRef={formRef} requirements={requirements} setRequirements={setRequirements}/></section></>; }
+function Workflow({ selected, formRef, requirements, setRequirements }) { return <><section className="b2b-workflow"><small className="b2b-eyebrow">COMMERCIAL WORKFLOW</small><h2>From enquiry to repeat order.</h2><div>{[['01 · Qualify', 'Business profile, market, channel and required volumes.'], ['02 · Specify', 'Samples, technical files, case configuration and landed quotation.'], ['03 · Supply', 'Contract, approved payment terms, shipment and lot-level records.']].map(([title, copy]) => <article key={title}><h3>{title}</h3><p>{copy}</p></article>)}</div><p className="b2b-disclaimer">Proposed trade terms: prepaid initial orders; credit subject to underwriting; freight and minimums quoted by destination; exclusivity subject to performance and written agreement.</p></section><section className="b2b-apply" id="apply"><div><small className="b2b-eyebrow">JOIN NATLIFE TRADE</small><h2>Grow with better<br/>origins.</h2><p>Complete the enquiry and our trade team will reply by email. You can also reach us at <a href="mailto:contact@natlife.org">contact@natlife.org</a>.</p></div><TradeForm selected={selected} formRef={formRef} requirements={requirements} setRequirements={setRequirements}/></section></>; }
 function storedCountry() {
   try { const code = localStorage.getItem('natlife-country'); return ({ IN: 'India', US: 'United States', CA: 'Canada', GB: 'United Kingdom', AU: 'Australia', AE: 'United Arab Emirates' })[code] || 'United States'; }
   catch { return 'United States'; }
+}
+// Form field name -> enquiry key.
+const ENQUIRY_FIELDS = { Company: 'company', Email: 'email', Contact: 'contactName', Country: 'country', Partnership: 'businessType', Volume: 'volume', Region: 'region', Website: 'website', Requirements: 'message' };
+const ENQUIRY_FALLBACK_ERROR = 'We could not send your enquiry right now. Please try again in a few minutes, or email contact@natlife.org.';
+function newSubmissionId() {
+  try { return crypto.randomUUID(); } catch { return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`; }
+}
+function validateTradeEnquiry(values) {
+  const errors = {};
+  if (!values.Company) errors.Company = 'Enter your company name.';
+  if (!values.Email) errors.Email = 'Enter your business email.';
+  else if (!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[A-Za-z]{2,}$/.test(values.Email)) errors.Email = 'Enter a valid email address, e.g. name@company.com.';
+  if (!values.Contact) errors.Contact = 'Enter a contact name.';
+  if (values.Website) { try { if (!/^https?:$/.test(new URL(values.Website).protocol)) throw 0; } catch { errors.Website = 'Enter a full website address starting with https://'; } }
+  return errors;
+}
+function FieldError({ name, errors }) {
+  return errors[name] ? <small className="field-error" id={`trade-error-${name}`}>{errors[name]}</small> : null;
 }
 function TradeForm({ selected, formRef, requirements, setRequirements }) {
   const validTypes = ['Retailer', 'Wholesaler', 'Distributor', 'Food manufacturer', 'Foodservice', 'Producer / brand', 'Seller', 'Partner'];
   const requestedType = new URLSearchParams(window.location.search).get('partnership');
   const initialType = validTypes.includes(requestedType) ? requestedType : 'Retailer';
-  const [done, setDone] = useState(false);
-  function submit(event) {
-    event.preventDefault();
-    const data = Object.fromEntries(new FormData(event.currentTarget));
-    const productLines = selected.map((item) => `${item.name} — ${item.format} × ${item.quantity}`);
-    const content = Object.entries({ ...data, SelectedProducts: productLines.join('; ') }).map(([key, value]) => `${key}: ${value}`).join('\n');
-    const fileUrl = URL.createObjectURL(new Blob([`Natlife trade enquiry\n\n${content}`], { type: 'text/plain' }));
-    const link = document.createElement('a'); link.href = fileUrl; link.download = 'natlife-business-enquiry.txt'; link.click();
-    window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
-    setDone(true);
+  const [status, setStatus] = useState({ state: 'idle', message: '' }); // idle | sending | success | error
+  const [errors, setErrors] = useState({});
+  const submissionId = useRef(newSubmissionId());
+  const startedAt = useRef(Date.now());
+  const submitting = useRef(false);
+  const sending = status.state === 'sending';
+  const fieldProps = (name) => ({ name, 'aria-invalid': errors[name] ? 'true' : undefined, 'aria-describedby': errors[name] ? `trade-error-${name}` : undefined });
+
+  function clearFieldError(event) {
+    const { name } = event.target;
+    if (errors[name]) setErrors((current) => { const next = { ...current }; delete next[name]; return next; });
   }
-  return <form ref={formRef} onSubmit={submit} className="trade-form"><label>Company name <span aria-hidden="true">*</span><input name="Company" autoComplete="organization" required/></label><label>Business email <span aria-hidden="true">*</span><input type="email" name="Email" autoComplete="email" required/></label><label>Contact name <span aria-hidden="true">*</span><input name="Contact" autoComplete="name" required/></label><label>Country<select name="Country" defaultValue={storedCountry()}>{['India', 'United States', 'Canada', 'United Kingdom', 'Australia', 'United Arab Emirates', 'Other'].map((country) => <option key={country}>{country}</option>)}</select></label><label>Partnership type<select name="Partnership" defaultValue={initialType}>{validTypes.map((type) => <option key={type}>{type}</option>)}</select></label><label>Estimated monthly volume<input name="Volume" placeholder="Cases, kg or pallets"/></label><label>State / province<input name="Region" autoComplete="address-level1"/></label><label>Website<input type="url" name="Website" placeholder="https://example.com" autoComplete="url"/></label><label className="wide">Product requirements<textarea name="Requirements" rows="4" value={requirements} onChange={(event) => setRequirements(event.target.value)}/></label><button className="b2b-submit">{done ? 'Download updated enquiry' : 'Download trade enquiry'}</button>{done && <div className="download-confirm" role="status">Enquiry downloaded. Attach the file to an email to contact@natlife.org. No data was sent by this website.</div>}</form>;
+
+  async function submit(event) {
+    event.preventDefault();
+    if (submitting.current) return; // ignore double clicks / repeated Enter presses
+    const form = event.currentTarget;
+    const raw = Object.fromEntries(new FormData(form));
+    const values = Object.fromEntries(Object.keys(ENQUIRY_FIELDS).map((name) => [name, String(raw[name] ?? '').trim()]));
+    const found = validateTradeEnquiry(values);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      setStatus({ state: 'error', message: 'Please correct the highlighted fields.' });
+      form.querySelector(`[name="${Object.keys(found)[0]}"]`)?.focus();
+      return;
+    }
+
+    submitting.current = true;
+    setStatus({ state: 'sending', message: '' });
+    const payload = {
+      ...Object.fromEntries(Object.entries(ENQUIRY_FIELDS).map(([name, key]) => [key, values[name]])),
+      selectedProducts: selected.map((item) => `${item.name} — ${item.format} × ${item.quantity}`),
+      submissionId: submissionId.current,
+      elapsedMs: Date.now() - startedAt.current,
+      fax: String(raw.Fax ?? ''),
+    };
+    const looksAutomated = Boolean(payload.fax.trim()) || payload.elapsedMs < 1500; // honeypot / instant submit
+    try {
+      const result = looksAutomated ? { ok: true } : await submitEnquiry(buildTradeEnquiryPayload(payload, { page: window.location.href.split('#')[0] }));
+      if (result.ok) {
+        form.reset();
+        setRequirements('');
+        setErrors({});
+        submissionId.current = newSubmissionId();
+        startedAt.current = Date.now();
+        setStatus({ state: 'success', message: `Thank you. Your enquiry has been sent to the Natlife trade team, and we will reply to ${values.Email}.` });
+      } else {
+        setStatus({ state: 'error', message: result.message || ENQUIRY_FALLBACK_ERROR });
+      }
+    } catch {
+      setStatus({ state: 'error', message: 'We could not reach the enquiry service. Please check your connection and try again, or email contact@natlife.org.' });
+    } finally {
+      submitting.current = false;
+    }
+  }
+
+  return <form ref={formRef} onSubmit={submit} onInput={clearFieldError} className="trade-form" noValidate aria-busy={sending}>
+    <label>Company name <span aria-hidden="true">*</span><input {...fieldProps('Company')} autoComplete="organization" required maxLength={150}/><FieldError name="Company" errors={errors}/></label>
+    <label>Business email <span aria-hidden="true">*</span><input type="email" {...fieldProps('Email')} autoComplete="email" required maxLength={254}/><FieldError name="Email" errors={errors}/></label>
+    <label>Contact name <span aria-hidden="true">*</span><input {...fieldProps('Contact')} autoComplete="name" required maxLength={120}/><FieldError name="Contact" errors={errors}/></label>
+    <label>Country<select name="Country" defaultValue={storedCountry()}>{['India', 'United States', 'Canada', 'United Kingdom', 'Australia', 'United Arab Emirates', 'Other'].map((country) => <option key={country}>{country}</option>)}</select></label>
+    <label>Partnership type<select name="Partnership" defaultValue={initialType}>{validTypes.map((type) => <option key={type}>{type}</option>)}</select></label>
+    <label>Estimated monthly volume<input name="Volume" placeholder="Cases, kg or pallets" maxLength={120}/></label>
+    <label>State / province<input name="Region" autoComplete="address-level1" maxLength={100}/></label>
+    <label>Website<input type="url" {...fieldProps('Website')} placeholder="https://example.com" autoComplete="url" maxLength={300}/><FieldError name="Website" errors={errors}/></label>
+    <label className="wide">Product requirements<textarea name="Requirements" rows="4" value={requirements} maxLength={4000} onChange={(event) => setRequirements(event.target.value)}/></label>
+    <div className="trade-hp" aria-hidden="true"><label>Fax<input name="Fax" tabIndex={-1} autoComplete="off"/></label></div>
+    <button className="b2b-submit" type="submit" disabled={sending}>{sending ? 'Sending enquiry…' : 'Submit trade enquiry'}</button>
+    <div className="form-status-region" aria-live="polite">{status.message && <p className={`form-status download-confirm${status.state === 'error' ? ' is-error' : ''}`} role={status.state === 'error' ? 'alert' : 'status'}>{status.message}</p>}</div>
+  </form>;
 }
 function FAQ() { return <section className="b2b-faq"><small className="b2b-eyebrow">TRADE QUESTIONS</small><h2>Trade questions</h2>{questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</section>; }
 export default function B2BPage() {

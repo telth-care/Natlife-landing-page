@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:email": "node --test tests/order-notification.test.mjs",
+    "test:email": "node --test tests/order-notification.test.mjs tests/enquiry-api.test.mjs",
     "email:preview": "node scripts/order-email.mjs",
     "email:send-test": "node --env-file=.env.local scripts/order-email.mjs --send"
   },
