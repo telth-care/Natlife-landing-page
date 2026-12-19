@@ -5,10 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#193a26" />
     <link rel="icon" type="image/png" href="/images/Natlife%20Logo%20with%20Leaf%20and%20Sun%20Motif%202.png?v=20261216" />
+    <link rel="preload" as="image" href="/images/NAtlife.png" />
     <meta name="description" content="Natlife connects responsible growers, independent certification bodies and global food markets through transparent evidence." />
     <title>Natlife</title>
+    <script>
+      // Show the brand loader once per browser session, not on every page navigation.
+      try { if (sessionStorage.getItem('natlife-loader-seen')) document.documentElement.classList.add('nl-loader-skip'); } catch (e) {}
+    </script>
+    <style>
+      .nl-loader{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#fbfaf3 0%,#f7f5eb 55%,#efecdd 100%);transition:opacity .5s ease,visibility .5s ease;animation:nl-loader-failsafe .5s ease 9s forwards}
+      .nl-loader-skip .nl-loader{display:none}
+      .nl-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+      .nl-loader-inner{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,28px)}
+      .nl-loader-logo{display:block;width:clamp(92px,22vw,132px);height:auto;opacity:0;transform:scale(.94);animation:nl-logo-in 1s cubic-bezier(.2,.7,.2,1) .1s forwards,nl-logo-breathe 2.4s ease-in-out 1.1s infinite}
+      .nl-loader-track{position:relative;width:clamp(96px,24vw,140px);height:2px;overflow:hidden;border-radius:2px;background:#e4dfcc}
+      .nl-loader-track::after{content:'';position:absolute;inset:0;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#c9a868,#a9844a);animation:nl-progress 2s cubic-bezier(.4,0,.2,1) forwards}
+      @keyframes nl-logo-in{to{opacity:1;transform:scale(1)}}
+      @keyframes nl-logo-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+      @keyframes nl-progress{to{transform:scaleX(1)}}
+      @keyframes nl-loader-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+      @media (prefers-reduced-motion:reduce){
+        .nl-loader-logo{opacity:1;transform:none;animation:none}
+        .nl-loader-track::after{animation-duration:0s;transform:scaleX(1)}
+      }
+    </style>
   </head>
   <body>
+    <div id="nl-loader" class="nl-loader" role="status" aria-live="polite" aria-label="Loading Natlife">
+      <div class="nl-loader-inner">
+        <img class="nl-loader-logo" src="/images/NAtlife.png" alt="Natlife" width="212" height="240" decoding="async" fetchpriority="high" />
+        <div class="nl-loader-track" aria-hidden="true"></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

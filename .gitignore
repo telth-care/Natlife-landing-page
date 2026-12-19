@@ -8,5 +8,9 @@ dist-ssr/
 # Local env and editor files
 .env
 .env.*
+!.env.example
 *.local
 .DS_Store
+
+# Local email preview output
+order-email-preview.html
